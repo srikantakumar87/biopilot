@@ -471,6 +471,10 @@ class FoodAnalysisResponse(BaseModel):
         default_factory=list
     )
 
+    needs_confirmation: bool = True
+
+    nutrition_available: bool = True
+
 
 @app.get("/")
 def root():
