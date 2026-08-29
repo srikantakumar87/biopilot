@@ -25,7 +25,13 @@ fun CameraHeartRateScreen(
     }
 
     val analyzer = remember {
-        CameraFrameAnalyzer(viewModel::onFrame)
+        CameraFrameAnalyzer(
+
+            onSample =
+                viewModel::onFrame
+
+
+        )
     }
 
     val uiState = viewModel.uiState.collectAsStateWithLifecycle().value
@@ -37,6 +43,11 @@ fun CameraHeartRateScreen(
         view.keepScreenOn = true
 
         onDispose {
+
+            analyzer.close()
+
+
+
             view.keepScreenOn = false
         }
     }

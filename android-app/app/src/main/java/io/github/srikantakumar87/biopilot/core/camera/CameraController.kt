@@ -18,78 +18,141 @@ import kotlin.coroutines.resume
 class CameraController @Inject constructor() {
 
     private var camera: Camera? = null
-    private var cameraProvider: ProcessCameraProvider? = null
+
+    private var cameraProvider:
+            ProcessCameraProvider? = null
 
     suspend fun startCamera(
+
         context: Context,
+
         lifecycleOwner: LifecycleOwner,
+
         previewView: PreviewView,
-        analyzer: ImageAnalysis.Analyzer
+
+        analyzer: ImageAnalysis.Analyzer,
+
+        cameraSelector: CameraSelector =
+            CameraSelector.DEFAULT_BACK_CAMERA,
+
+        enableTorch: Boolean = true
+
     ) {
 
-        val provider = cameraProvider ?: context.getCameraProvider().also {
-            cameraProvider = it
-        }
+        val provider =
+            cameraProvider
+                ?: context.getCameraProvider()
+                    .also {
+                        cameraProvider = it
+                    }
 
-        val preview = Preview.Builder()
-            .build()
-            .also {
-                it.surfaceProvider = previewView.surfaceProvider
-            }
+        val preview =
+            Preview.Builder()
+                .build()
+                .also {
 
-        val imageAnalysis = ImageAnalysis.Builder()
+                    it.surfaceProvider =
+                        previewView.surfaceProvider
+                }
 
-            .setBackpressureStrategy(
-                ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST
-            )
+        val imageAnalysis =
+            ImageAnalysis.Builder()
 
-            .setOutputImageFormat(
-                ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888
-            )
-
-            .build()
-
-            .also {
-
-                it.setAnalyzer(
-
-                    ContextCompat.getMainExecutor(context),
-
-                    analyzer
+                .setBackpressureStrategy(
+                    ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST
                 )
-            }
+
+                .setOutputImageFormat(
+                    ImageAnalysis
+                        .OUTPUT_IMAGE_FORMAT_RGBA_8888
+                )
+
+                .build()
+
+                .also {
+
+                    it.setAnalyzer(
+
+                        ContextCompat.getMainExecutor(
+                            context
+                        ),
+
+                        analyzer
+                    )
+                }
 
         provider.unbindAll()
 
-        camera = provider.bindToLifecycle(
-            lifecycleOwner,
-            CameraSelector.DEFAULT_BACK_CAMERA,
-            preview,
-            imageAnalysis
-        )
+        camera =
+            provider.bindToLifecycle(
 
-        camera?.cameraControl?.enableTorch(true)
+                lifecycleOwner,
+
+                cameraSelector,
+
+                preview,
+
+                imageAnalysis
+            )
+
+        /*
+         * Enable torch only when requested.
+         *
+         * Heart rate:
+         * Back camera + torch ON.
+         *
+         * Respiratory rate:
+         * Front camera + torch OFF.
+         */
+        camera
+            ?.cameraControl
+            ?.enableTorch(
+                enableTorch
+            )
     }
 
-    fun enableTorch(enabled: Boolean) {
-        camera?.cameraControl?.enableTorch(enabled)
+    fun enableTorch(
+        enabled: Boolean
+    ) {
+
+        camera
+            ?.cameraControl
+            ?.enableTorch(
+                enabled
+            )
     }
 
     fun stopCamera() {
+
         cameraProvider?.unbindAll()
+
         camera = null
     }
 }
 
-private suspend fun Context.getCameraProvider(): ProcessCameraProvider =
-    suspendCancellableCoroutine { continuation ->
+private suspend fun Context.getCameraProvider():
+        ProcessCameraProvider =
+    suspendCancellableCoroutine {
 
-        val future = ProcessCameraProvider.getInstance(this)
+            continuation ->
+
+        val future =
+            ProcessCameraProvider
+                .getInstance(
+                    this
+                )
 
         future.addListener(
+
             {
-                continuation.resume(future.get())
+
+                continuation.resume(
+                    future.get()
+                )
             },
-            ContextCompat.getMainExecutor(this)
+
+            ContextCompat.getMainExecutor(
+                this
+            )
         )
     }

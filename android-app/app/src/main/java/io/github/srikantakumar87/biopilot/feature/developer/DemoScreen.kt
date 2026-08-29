@@ -88,6 +88,36 @@ fun DemoScreen(
             Text("Camera Heart Rate")
         }
 
+        Button(
+            onClick = {
+                navController.navigate(
+                    Destination.GlucoseResearch.route
+                )
+            }
+        ) {
+            Text("Glucose Monitor (Research)")
+        }
+
+        Button(
+            onClick = {
+                navController.navigate(
+                    Destination.CameraRespiratoryRate.route
+                )
+            }
+        ) {
+            Text("Camera Respiratory Rate")
+        }
+
+        Button(
+            onClick = {
+                navController.navigate(
+                    Destination.FoodTracker.route
+                )
+            }
+        ) {
+            Text("Food Tracker AI")
+        }
+
         Text(uiState.status)
     }
 }

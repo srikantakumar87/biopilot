@@ -41,3 +41,20 @@ coverage/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Python virtual environments
+venv/
+.venv/
+
+# BioPilot backend runtime data
+backend/data/*.db
+backend/data/food_images/
+
+# Local food test images
+backend/food.jpg
+backend/non-spicy-indian-food.jpeg

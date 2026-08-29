@@ -1,34 +1,44 @@
 package io.github.srikantakumar87.biopilot.core.camera
 
-import io.github.srikantakumar87.biopilot.core.camera.model.Peak
-import jakarta.inject.Inject
-import jakarta.inject.Singleton
+import io.github.srikantakumar87.biopilot.core.camera.model.RRInterval
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.math.roundToInt
 
 @Singleton
 class HeartRateCalculator @Inject constructor() {
 
     fun calculate(
-        peaks: List<Peak>
+        intervals: List<RRInterval>
     ): Int? {
 
-        if (peaks.size < 2) {
+        if (intervals.isEmpty()) {
             return null
         }
 
-        val intervals = mutableListOf<Long>()
+        val validRR =
+            intervals
+                .map { it.intervalMillis.toDouble() }
+                .filter {
+                    it in 400.0..1500.0
+                }
 
-        for (i in 1 until peaks.size) {
-            intervals += peaks[i].timestamp - peaks[i - 1].timestamp
-        }
-
-        val averageInterval = intervals.average()
-
-        if (averageInterval <= 0.0) {
+        if (validRR.isEmpty()) {
             return null
         }
 
-        val bpm = 60_000.0 / averageInterval
+        val meanRR =
+            validRR.average()
 
-        return bpm.toInt()
+        if (meanRR <= 0.0) {
+            return null
+        }
+
+        val heartRate =
+            60000.0 / meanRR
+
+        return heartRate
+            .roundToInt()
+            .coerceIn(40, 150)
     }
 }

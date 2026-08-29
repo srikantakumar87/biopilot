@@ -66,6 +66,24 @@ fun WaveformView(
 
                 strokeWidth = 3f
             )
+
+            if (current.isPeak) {
+
+                drawCircle(
+
+                    color = Color.Red,
+
+                    radius = 6f,
+
+                    center = Offset(
+
+                        i * xScale,
+
+                        size.height -
+                                ((current.y - minY) / range) * size.height
+                    )
+                )
+            }
         }
     }
 }

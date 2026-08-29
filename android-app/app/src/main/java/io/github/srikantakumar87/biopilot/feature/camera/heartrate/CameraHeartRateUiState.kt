@@ -45,4 +45,32 @@ data class CameraHeartRateUiState(
 
     val pnn50: Double? = null,
 
+    val rawRRIntervals: List<Long> = emptyList(),
+
+    val rejectedRRIntervals: List<Long> = emptyList(),
+    val meanRR: Double? = null,
+    val meanHeartRate: Double? = null,
+
+    val debugLogs: List<String> = emptyList(),
+
+
+    val respiratoryRate: Double? = null,
+
+    val respiratoryConfidence: Double? = null,
+
+    val respiratorySampleCount: Int = 0,
+    val respiratoryDurationSeconds: Double = 0.0,
+    val respiratorySampleRate: Double = 0.0,
+    val respiratoryFrequencyHz: Double? = null,
+    val respiratoryStatus: String = "NO_DATA",
+    val correctedRRIntervals:
+    List<Pair<Long, Long>> = emptyList(),
+    val hrvReady: Boolean = false,
+    val hrvValidRRCount: Int = 0,
+    val respiratoryDiagnosticConfidence: Double? = 0.0,
+
+
+
+
+
     )
